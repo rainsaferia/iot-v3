@@ -1,0 +1,86 @@
+from app.infrastructure.database.models.ai_harness import (
+    AgentExecution,
+    AgentMemory,
+    AIActionApproval,
+    AIAgent,
+    AIAgentTool,
+    AITool,
+    AIToolExecution,
+    Conversation,
+    ConversationMessage,
+    PromptEvaluation,
+    PromptVersion,
+)
+from app.infrastructure.database.models.analytics import (
+    AnalyticsResult,
+    Anomaly,
+    DetectionRule,
+    Report,
+    ReportExport,
+)
+from app.infrastructure.database.models.dashboard import (
+    Dashboard,
+    DashboardPreview,
+    DashboardWidget,
+)
+from app.infrastructure.database.models.identity import (
+    User,
+    UserSession,
+    Workspace,
+    WorkspaceMember,
+)
+from app.infrastructure.database.models.iot import (
+    DataSource,
+    Device,
+    DeviceEvent,
+    DeviceGroup,
+    Gateway,
+    Telemetry,
+)
+from app.infrastructure.database.models.platform import AuditLog, IdempotencyRecord
+from app.infrastructure.database.models.workflow import (
+    Alert,
+    Notification,
+    NotificationRecipient,
+    Workflow,
+    WorkflowExecution,
+)
+
+__all__ = [
+    "User",
+    "UserSession",
+    "Workspace",
+    "WorkspaceMember",
+    "Gateway",
+    "DeviceGroup",
+    "DataSource",
+    "Device",
+    "Telemetry",
+    "DeviceEvent",
+    "Dashboard",
+    "DashboardWidget",
+    "DashboardPreview",
+    "DetectionRule",
+    "Anomaly",
+    "AnalyticsResult",
+    "Report",
+    "ReportExport",
+    "Workflow",
+    "WorkflowExecution",
+    "Alert",
+    "NotificationRecipient",
+    "Notification",
+    "AIAgent",
+    "AITool",
+    "AIAgentTool",
+    "PromptVersion",
+    "PromptEvaluation",
+    "Conversation",
+    "ConversationMessage",
+    "AgentExecution",
+    "AIToolExecution",
+    "AIActionApproval",
+    "AgentMemory",
+    "IdempotencyRecord",
+    "AuditLog",
+]
