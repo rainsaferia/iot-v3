@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
@@ -97,7 +97,7 @@ def create_app() -> FastAPI:
             "status": "ok",
             "service": "zoriva-iot-ai-harness",
             "version": settings.app_version,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
     return app

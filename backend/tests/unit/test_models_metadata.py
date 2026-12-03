@@ -1,5 +1,5 @@
-from app.infrastructure.database.base import Base
 from app.infrastructure.database import models  # noqa: F401
+from app.infrastructure.database.base import Base
 
 EXPECTED_TABLES = {
     "users",

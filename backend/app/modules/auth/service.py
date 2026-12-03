@@ -1,5 +1,4 @@
-from datetime import datetime, timedelta, timezone
-from uuid import UUID
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -73,7 +72,7 @@ class AuthService:
                 status_code=403,
             )
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         user.last_login_at = now
         raw_refresh, refresh_hash = generate_refresh_token()
         db_session = UserSession(
@@ -107,7 +106,7 @@ class AuthService:
                 status_code=401,
             )
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         # Reuse detection (SEC-008 §2.1): if already revoked, revoke all user sessions
         if existing_session.revoked_at is not None:
             await self.session.execute(
@@ -149,7 +148,7 @@ class AuthService:
 
     async def logout(self, raw_refresh_token: str) -> None:
         token_hash = hash_refresh_token(raw_refresh_token)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         await self.session.execute(
             update(UserSession)
             .where(UserSession.refresh_token_hash == token_hash, UserSession.revoked_at.is_(None))

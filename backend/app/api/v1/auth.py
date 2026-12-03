@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +35,7 @@ async def register(
         },
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -56,7 +56,7 @@ async def login(
         "data": tokens.model_dump(),
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -77,7 +77,7 @@ async def refresh(
         "data": tokens.model_dump(),
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -95,7 +95,7 @@ async def logout(
         "data": {"logged_out": True},
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -112,6 +112,6 @@ async def get_me(
         "data": profile.model_dump(mode="json"),
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }

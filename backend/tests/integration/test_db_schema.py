@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -27,7 +27,7 @@ async def test_all_tables_exist_and_telemetry_dedup_works():
 
         ws_id = uuid4()
         dev_id = uuid4()
-        ts = datetime(2026, 12, 3, 10, 0, 0, tzinfo=timezone.utc)
+        ts = datetime(2026, 12, 3, 10, 0, 0, tzinfo=UTC)
 
         await session.execute(
             text(

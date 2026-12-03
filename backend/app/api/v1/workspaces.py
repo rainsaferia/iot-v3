@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, status
@@ -34,7 +34,7 @@ async def list_workspaces(
         "data": [item.model_dump(mode="json") for item in items],
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -52,7 +52,7 @@ async def create_workspace(
         "data": ws.model_dump(mode="json"),
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -76,7 +76,7 @@ async def list_members(
         "data": [m.model_dump(mode="json") for m in members],
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
 
@@ -101,6 +101,6 @@ async def add_member(
         "data": member.model_dump(mode="json"),
         "meta": {
             "request_id": request.state.request_id,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         },
     }
