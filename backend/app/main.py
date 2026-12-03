@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.v1 import api_v1_router
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.logging import configure_logging
@@ -87,6 +88,8 @@ def create_app() -> FastAPI:
                 }
             },
         )
+
+    app.include_router(api_v1_router)
 
     @app.get("/health", tags=["system"])
     async def health_check() -> dict:
