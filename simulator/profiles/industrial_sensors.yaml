@@ -1,0 +1,32 @@
+workspace: demo-plant-a
+devices:
+  - device_code: DEV-001
+    metric: temperature
+    unit: "°C"
+    base: 28.0
+    amplitude: 4.5
+  - device_code: DEV-002
+    metric: humidity
+    unit: "%"
+    base: 65.0
+    amplitude: 8.0
+  - device_code: DEV-003
+    metric: pressure
+    unit: "kPa"
+    base: 101.5
+    amplitude: 3.0
+  - device_code: DEV-004
+    metric: energy_kwh
+    unit: "kWh"
+    base: 140.0
+    amplitude: 25.0
+  - device_code: DEV-005
+    metric: flow_rate
+    unit: "L/min"
+    base: 45.0
+    amplitude: 6.0
+  - device_code: DEV-006
+    metric: temperature
+    unit: "°C"
+    base: 26.0
+    amplitude: 2.0
