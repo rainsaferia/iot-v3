@@ -1,0 +1,28 @@
+{$ZORIVA_DOMAIN:localhost} {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Backend REST API, WebSocket (/api/v1/ws/*), and SSE (/api/v1/ai/executions/*/events)
+	handle /api/* {
+		reverse_proxy backend:8000 {
+			flush_interval -1
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle /health {
+		reverse_proxy backend:8000
+	}
+
+	# Next.js Frontend
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

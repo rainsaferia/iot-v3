@@ -1,0 +1,14 @@
+# Workspace-isolated Mosquitto ACL example
+# Topic contract: tenants/<workspace_slug>/devices/<device_code>/<metric_or_telemetry>
+
+# Backend ingestion service (reads all tenant telemetry)
+user zoriva-backend
+topic read tenants/+/devices/+/#
+
+# Plant A gateway/devices (publish only inside demo-plant-a)
+user plant-a-gateway
+topic write tenants/demo-plant-a/devices/+/#
+
+# Plant B gateway/devices (publish only inside demo-plant-b)
+user plant-b-gateway
+topic write tenants/demo-plant-b/devices/+/#
