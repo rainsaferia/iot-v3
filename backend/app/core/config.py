@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(
         default="dev-only-change-this-to-a-64-char-random-secret-key-in-production"
     )
+    encryption_key: str = Field(default="dev-only-change-me-fernet-key")
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 15
     refresh_token_expire_days: int = 7
