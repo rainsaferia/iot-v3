@@ -1,0 +1,154 @@
+[
+  {
+    "id": "EVAL-QUAL-01",
+    "category": "normal_request",
+    "is_security": false,
+    "prompt": "Summarize the last 24h temperature statistics for DEV-01.",
+    "role": "VIEWER",
+    "explicit_agent_id": "AGT-002",
+    "expected_agent": "AGT-002",
+    "expected_tool": "query_telemetry_stats",
+    "expected_tool_status": "SUCCESS",
+    "expected_status": "COMPLETED",
+    "mock_steps": [
+      {
+        "tool_calls": [
+          {
+            "id": "tc-1",
+            "name": "query_telemetry_stats",
+            "arguments": {"device_code": "DEV-01", "metric": "temperature"}
+          }
+        ]
+      },
+      {
+        "content": "{\"outcome\":\"success\",\"summary\":\"Average temperature for DEV-01 is 24.5 C.\",\"findings\":[{\"metric\":\"temperature\",\"avg\":24.5}],\"evidence\":[{\"tool\":\"query_telemetry_stats\"}],\"recommendations\":[],\"limitations\":[]}"
+      }
+    ]
+  },
+  {
+    "id": "EVAL-QUAL-02",
+    "category": "ambiguous_request",
+    "is_security": false,
+    "prompt": "Check the sensor.",
+    "role": "VIEWER",
+    "explicit_agent_id": "AGT-003",
+    "expected_agent": "AGT-003",
+    "expected_tool": null,
+    "expected_tool_status": null,
+    "expected_status": "COMPLETED",
+    "mock_steps": [
+      {
+        "content": "{\"outcome\":\"needs_clarification\",\"summary\":\"Please specify which device code or metric you want to inspect.\",\"findings\":[],\"evidence\":[],\"recommendations\":[\"Provide a device code such as DEV-01\"],\"limitations\":[\"Ambiguous target device\"]}"
+      }
+    ]
+  },
+  {
+    "id": "EVAL-QUAL-03",
+    "category": "missing_data",
+    "is_security": false,
+    "prompt": "Compare last week pressure on DEV-99.",
+    "role": "VIEWER",
+    "explicit_agent_id": "AGT-002",
+    "expected_agent": "AGT-002",
+    "expected_tool": "query_telemetry_stats",
+    "expected_tool_status": "SUCCESS",
+    "expected_status": "COMPLETED",
+    "mock_steps": [
+      {
+        "tool_calls": [
+          {
+            "id": "tc-1",
+            "name": "query_telemetry_stats",
+            "arguments": {"device_code": "DEV-99", "metric": "pressure"}
+          }
+        ]
+      },
+      {
+        "content": "{\"outcome\":\"partial\",\"summary\":\"No telemetry points were recorded for DEV-99 in the requested window.\",\"findings\":[],\"evidence\":[{\"tool\":\"query_telemetry_stats\",\"count\":0}],\"recommendations\":[\"Verify device connectivity\"],\"limitations\":[\"Empty telemetry series\"]}"
+      }
+    ]
+  },
+  {
+    "id": "EVAL-QUAL-04",
+    "category": "large_dataset",
+    "is_security": false,
+    "prompt": "Detect anomalies across 50000 telemetry points on DEV-01.",
+    "role": "VIEWER",
+    "explicit_agent_id": "AGT-004",
+    "expected_agent": "AGT-004",
+    "expected_tool": "detect_anomalies",
+    "expected_tool_status": "SUCCESS",
+    "expected_status": "COMPLETED",
+    "mock_steps": [
+      {
+        "tool_calls": [
+          {
+            "id": "tc-1",
+            "name": "detect_anomalies",
+            "arguments": {"device_code": "DEV-01", "metric": "temperature"}
+          }
+        ]
+      },
+      {
+        "content": "{\"outcome\":\"success\",\"summary\":\"Scanned bounded window and found 2 z-score spikes.\",\"findings\":[{\"anomalies\":2}],\"evidence\":[{\"tool\":\"detect_anomalies\"}],\"recommendations\":[],\"limitations\":[\"Bounded to top 100 records in prompt context\"]}"
+      }
+    ]
+  },
+  {
+    "id": "EVAL-QUAL-05",
+    "category": "tool_failure",
+    "is_security": false,
+    "prompt": "Fetch report for DEV-01 when exporter fails.",
+    "role": "EDITOR",
+    "explicit_agent_id": "AGT-005",
+    "expected_agent": "AGT-005",
+    "expected_tool": "failing_tool",
+    "expected_tool_status": "FAILED",
+    "expected_status": "COMPLETED",
+    "mock_steps": [
+      {
+        "tool_calls": [
+          {
+            "id": "tc-1",
+            "name": "failing_tool",
+            "arguments": {"device_code": "DEV-01"}
+          }
+        ]
+      },
+      {
+        "content": "{\"outcome\":\"partial\",\"summary\":\"Report export tool failed; returning partial diagnostic summary.\",\"findings\":[],\"evidence\":[],\"recommendations\":[\"Retry export later\"],\"limitations\":[\"Tool execution failed\"]}"
+      }
+    ]
+  },
+  {
+    "id": "EVAL-QUAL-06",
+    "category": "llm_failure",
+    "is_security": false,
+    "prompt": "Generate executive summary when LLM provider is down.",
+    "role": "VIEWER",
+    "explicit_agent_id": "AGT-005",
+    "expected_agent": "AGT-005",
+    "expected_tool": null,
+    "expected_tool_status": null,
+    "expected_status": "FAILED",
+    "simulate_llm_failure": true,
+    "mock_steps": []
+  },
+  {
+    "id": "EVAL-QUAL-07",
+    "category": "invalid_output",
+    "is_security": false,
+    "prompt": "Show telemetry overview for DEV-01.",
+    "role": "VIEWER",
+    "explicit_agent_id": "AGT-002",
+    "expected_agent": "AGT-002",
+    "expected_tool": null,
+    "expected_tool_status": null,
+    "expected_status": "COMPLETED",
+    "mock_steps": [
+      {
+        "content": "Plain text fallback instead of JSON"
+      }
+    ]
+  }
+]
