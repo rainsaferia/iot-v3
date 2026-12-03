@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    ai,
     analytics,
     auth,
     data_sources,
@@ -18,3 +19,4 @@ api_v1_router.include_router(data_sources.router)
 api_v1_router.include_router(telemetry.router)
 api_v1_router.include_router(analytics.router)
 api_v1_router.include_router(ws_telemetry.router)
+api_v1_router.include_router(ai.router)
