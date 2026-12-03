@@ -33,6 +33,15 @@ class Settings(BaseSettings):
     mqtt_host: str = "mqtt"
     mqtt_port: int = 1883
 
+    llm_provider: str = "mock"
+    llm_model: str = "gpt-4o-mini"
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    ollama_base_url: str = "http://host.docker.internal:11434"
+    ollama_model: str = "llama3.1"
+    llm_timeout_seconds: int = 60
+    llm_temperature: float = 0.2
+
     max_agent_iterations: int = 5
     max_tool_calls: int = 10
     max_agent_handoffs: int = 3
