@@ -206,3 +206,32 @@ export async function listWorkspaces(
 ): Promise<Array<{ id: string; name: string; slug: string }>> {
   return apiFetch("/api/v1/workspaces", { auth });
 }
+
+export interface KnowledgeSnippet {
+  document_id: string;
+  title: string;
+  source: string;
+  chunk_index: number;
+  text: string;
+  score: number;
+}
+
+export async function ingestKnowledgeDocument(
+  auth: AuthContextHeaders,
+  payload: { title: string; source: string; content: string }
+): Promise<{ document_id: string; title: string; source: string; chunks_indexed: number }> {
+  return apiFetch("/api/v1/ai/knowledge/documents", {
+    method: "POST",
+    auth,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function searchKnowledge(
+  auth: AuthContextHeaders,
+  query: string,
+  topK = 5
+): Promise<KnowledgeSnippet[]> {
+  const qs = `q=${encodeURIComponent(query)}&top_k=${topK}`;
+  return apiFetch<KnowledgeSnippet[]>(`/api/v1/ai/knowledge/search?${qs}`, { auth });
+}
