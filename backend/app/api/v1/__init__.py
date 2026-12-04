@@ -9,6 +9,7 @@ from app.api.v1 import (
     dashboards,
     data_sources,
     devices,
+    knowledge,
     prompts,
     reports,
     telemetry,
@@ -32,3 +33,4 @@ api_v1_router.include_router(dashboards.router)
 api_v1_router.include_router(ai.router)
 api_v1_router.include_router(approvals.router)
 api_v1_router.include_router(prompts.router)
+api_v1_router.include_router(knowledge.router)
