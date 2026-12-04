@@ -158,6 +158,26 @@ class PostgresMemoryManager:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
+    async def append_message(
+        self,
+        workspace_id: UUID,
+        conversation_id: UUID,
+        role: str,
+        content: str,
+        execution_id: UUID | None = None,
+    ) -> ConversationMessage:
+        cleaned = redact_secrets({"content": content})["content"]
+        row = ConversationMessage(
+            conversation_id=conversation_id,
+            workspace_id=workspace_id,
+            role=role,
+            content=str(cleaned),
+            execution_id=execution_id,
+        )
+        self.session.add(row)
+        await self.session.commit()
+        return row
+
     async def load_context(
         self,
         workspace_id: UUID,
