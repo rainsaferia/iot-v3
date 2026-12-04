@@ -25,11 +25,26 @@ async function apiFetch<T>(
     ...rest,
     headers: mergedHeaders,
   });
-  const body = await res.json();
-  if (!res.ok) {
-    throw new Error(body?.error?.message || `Request failed (${res.status})`);
+  let body: Record<string, unknown> | null = null;
+  try {
+    body = (await res.json()) as Record<string, unknown>;
+  } catch {
+    body = null;
   }
-  return body.data as T;
+  if (!res.ok) {
+    const errObj = body?.error as { message?: string } | undefined;
+    throw new Error(errObj?.message || `Request failed (${res.status})`);
+  }
+  return (body?.data ?? body) as T;
+}
+
+export async function checkBackendHealth(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE}/health`);
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 export interface AIChatExecutionResponse {
@@ -135,6 +150,21 @@ export async function createDevice(
   });
 }
 
+export async function updateDeviceSpatial(
+  auth: AuthContextHeaders,
+  deviceId: string,
+  payload: {
+    site_zone?: string;
+    geo_coords?: DeviceRecord["geo_coords"];
+  }
+): Promise<DeviceRecord> {
+  return apiFetch<DeviceRecord>(`/api/v1/devices/${deviceId}`, {
+    method: "PATCH",
+    auth,
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function listDataSources(
   auth: AuthContextHeaders
 ): Promise<Array<{ id: string; source_code: string; name: string; source_type: string; status: string }>> {
@@ -167,8 +197,8 @@ export async function listApprovals(
 
 export async function listPrompts(
   auth: AuthContextHeaders
-): Promise<Array<{ id: string; key: string; version: string }>> {
-  return apiFetch("/api/v1/prompts", { auth });
+): Promise<Array<{ id: string; prompt_id: string; version: string; status: string }>> {
+  return apiFetch("/api/v1/ai/prompts", { auth });
 }
 
 export async function listWorkspaces(

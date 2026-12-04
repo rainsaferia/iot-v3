@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
+import { checkBackendHealth } from "@/services/api";
 import { useHmiStore } from "@/store/useHmiStore";
 
 export function WorkspaceSettingsPanel() {
@@ -10,6 +11,17 @@ export function WorkspaceSettingsPanel() {
   const [wsInput, setWsInput] = useState(workspaceId);
   const [role, setRole] = useState(userRole);
   const [saved, setSaved] = useState(false);
+  const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    checkBackendHealth().then((ok) => {
+      if (active) setBackendOnline(ok);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -66,6 +78,25 @@ export function WorkspaceSettingsPanel() {
           onChange={(e) => setJwtInput(e.target.value)}
         />
       </label>
+
+      <div
+        className="font-mono"
+        style={{
+          fontSize: "11px",
+          padding: "6px 10px",
+          borderRadius: "6px",
+          border: "1px solid var(--hmi-border)",
+          background: "var(--hmi-bg)",
+          color: backendOnline ? "var(--hmi-ok)" : "var(--hmi-ink-muted)",
+        }}
+      >
+        Backend Status:{" "}
+        {backendOnline === null
+          ? "Memeriksa..."
+          : backendOnline
+            ? "ONLINE (FastAPI /health OK)"
+            : "OFFLINE — Demo Mode Lokal Aktif"}
+      </div>
 
       <button type="submit" className="hmi-btn hmi-btn-primary">
         {saved ? "Tersimpan ✓" : "Simpan Konfigurasi"}
