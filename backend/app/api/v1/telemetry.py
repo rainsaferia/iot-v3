@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import AuthenticatedWorkspaceContext, require_permissions
+from app.core.rate_limit import TELEMETRY_INGEST_LIMIT, rate_limiter
 from app.core.rbac import Permission
 from app.infrastructure.database.session import get_db_session
 from app.modules.telemetry.schemas import TelemetryIngestRequest
@@ -20,6 +21,11 @@ async def ingest_telemetry(
     ctx: AuthenticatedWorkspaceContext = Depends(require_permissions(Permission.TELEMETRY_INGEST)),
     session: AsyncSession = Depends(get_db_session),
 ) -> dict:
+    rate_limiter.check(
+        "telemetry_ingest",
+        f"{ctx.workspace_id}:{payload.device_code}",
+        *TELEMETRY_INGEST_LIMIT,
+    )
     service = TelemetryService(session)
     summary = await service.ingest_batch(ctx.workspace_id, payload)
     return {

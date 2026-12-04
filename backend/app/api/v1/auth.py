@@ -8,6 +8,7 @@ from app.api.deps import (
     get_current_user,
     get_workspace_context,
 )
+from app.core.rate_limit import AUTH_LOGIN_LIMIT, rate_limiter
 from app.core.ws_tickets import ws_ticket_store
 from app.infrastructure.database.models.identity import User
 from app.infrastructure.database.session import get_db_session
@@ -51,6 +52,8 @@ async def login(
     request: Request,
     session: AsyncSession = Depends(get_db_session),
 ) -> dict:
+    client_ip = request.client.host if request.client else "unknown"
+    rate_limiter.check("auth_login", client_ip, *AUTH_LOGIN_LIMIT)
     service = AuthService(session)
     tokens: TokenResponse = await service.login(
         payload,

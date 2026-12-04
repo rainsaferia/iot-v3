@@ -16,6 +16,7 @@ from app.ai_harness.tools.tool_executor import ToolExecutor
 from app.api.deps import AuthenticatedWorkspaceContext, require_permissions
 from app.core.config import settings
 from app.core.exceptions import AppError
+from app.core.rate_limit import AI_CHAT_LIMIT, rate_limiter
 from app.core.rbac import Permission
 
 router = APIRouter(prefix="/ai", tags=["ai-harness"])
@@ -53,6 +54,7 @@ async def ai_chat(
     ctx: AuthenticatedWorkspaceContext = Depends(require_permissions(Permission.AI_CHAT)),
     runtime: AgentRuntime = Depends(get_ai_runtime),
 ) -> dict:
+    rate_limiter.check("ai_chat", str(ctx.user.id), *AI_CHAT_LIMIT)
     record = await runtime.execute(
         workspace_id=ctx.workspace_id,
         user_id=ctx.user.id,
