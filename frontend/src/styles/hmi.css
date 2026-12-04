@@ -1,0 +1,521 @@
+/* ZORIVA Precision Daylight HMI & Night Shift Design System */
+
+[data-hmi-theme="daylight"] {
+  --hmi-bg: #f3f1ec;
+  --hmi-surface: #fcfbf8;
+  --hmi-surface-alt: #eae7df;
+  --hmi-border: #dad6cc;
+  --hmi-border-strong: #c2bdb0;
+  --hmi-ink: #191c21;
+  --hmi-ink-muted: #5f6670;
+  --hmi-ink-subtle: #858c96;
+  --hmi-line: #343a42;
+  --hmi-line-muted: #9aa1aa;
+  --hmi-alert: #d14124;
+  --hmi-alert-bg: #fdf1ee;
+  --hmi-alert-border: #f2b5a7;
+  --hmi-warn: #b86b14;
+  --hmi-warn-bg: #fbf4e8;
+  --hmi-ok: #2b6e4f;
+  --hmi-ok-bg: #ecf5f0;
+  --hmi-ai: #2756d6;
+  --hmi-ai-bg: #eef3fe;
+  --hmi-ai-border: #99b3f5;
+  --hmi-blueprint-grid: rgba(39, 86, 214, 0.08);
+  --hmi-shadow: 0 10px 30px rgba(25, 28, 33, 0.1);
+}
+
+[data-hmi-theme="night"] {
+  --hmi-bg: #14161a;
+  --hmi-surface: #1b1e24;
+  --hmi-surface-alt: #23272f;
+  --hmi-border: #2d323c;
+  --hmi-border-strong: #3e4552;
+  --hmi-ink: #eceef2;
+  --hmi-ink-muted: #98a0ad;
+  --hmi-ink-subtle: #6d7583;
+  --hmi-line: #d2d7e0;
+  --hmi-line-muted: #555d6b;
+  --hmi-alert: #f05d42;
+  --hmi-alert-bg: rgba(240, 93, 66, 0.14);
+  --hmi-alert-border: rgba(240, 93, 66, 0.45);
+  --hmi-warn: #e6a13c;
+  --hmi-warn-bg: rgba(230, 161, 60, 0.12);
+  --hmi-ok: #4cb782;
+  --hmi-ok-bg: rgba(76, 183, 130, 0.12);
+  --hmi-ai: #6f95ff;
+  --hmi-ai-bg: rgba(111, 149, 255, 0.12);
+  --hmi-ai-border: rgba(111, 149, 255, 0.45);
+  --hmi-blueprint-grid: rgba(111, 149, 255, 0.1);
+  --hmi-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* App Shell */
+.hmi-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--hmi-bg);
+  color: var(--hmi-ink);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Precision Instrument Rail */
+.hmi-rail {
+  width: 56px;
+  background: var(--hmi-surface);
+  border-right: 1px solid var(--hmi-border);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 40;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: width 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.hmi-rail.is-expanded {
+  width: 224px;
+}
+
+.hmi-rail-brand {
+  height: 54px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--hmi-border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.hmi-rail-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--hmi-ink);
+  color: var(--hmi-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hmi-rail-label {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: opacity 150ms ease;
+}
+
+.hmi-rail.is-expanded .hmi-rail-label {
+  opacity: 1;
+  width: auto;
+}
+
+.hmi-rail-nav {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hmi-rail-btn {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--hmi-ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  position: relative;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.hmi-rail-btn:hover {
+  background: var(--hmi-surface-alt);
+  color: var(--hmi-ink);
+}
+
+.hmi-rail-btn.is-active {
+  background: var(--hmi-surface-alt);
+  color: var(--hmi-ink);
+  box-shadow: inset 2.5px 0 0 0 var(--hmi-ink);
+  font-weight: 600;
+}
+
+.hmi-rail-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--hmi-alert);
+}
+
+.hmi-rail-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--hmi-ai);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Non-Destructive Contextual Slide-Over Sheet */
+.hmi-sheet {
+  position: fixed;
+  top: 54px;
+  bottom: 72px;
+  left: 56px;
+  width: 340px;
+  max-width: calc(100vw - 56px);
+  background: var(--hmi-surface);
+  border-right: 1px solid var(--hmi-border-strong);
+  box-shadow: var(--hmi-shadow);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  transition: left 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hmi-sheet.rail-expanded {
+  left: 224px;
+}
+
+.hmi-sheet-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hmi-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hmi-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 12px;
+}
+
+/* Main Workspace Column */
+.hmi-workspace {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Precision Header */
+.hmi-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 54px;
+  padding: 8px 20px;
+  background: var(--hmi-surface);
+  border-bottom: 1px solid var(--hmi-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Causal Flow Ribbon */
+.hmi-causal-strip {
+  background: var(--hmi-surface-alt);
+  border-bottom: 1px solid var(--hmi-border);
+  padding: 10px 20px;
+  overflow-x: auto;
+}
+
+/* Cards & Calm-by-Exception States */
+.hmi-canvas {
+  flex: 1;
+  padding: 16px 20px 148px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hmi-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.hmi-card {
+  background: var(--hmi-surface);
+  border: 1px solid var(--hmi-border);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.hmi-card:hover {
+  border-color: var(--hmi-border-strong);
+}
+
+.hmi-card.is-selected {
+  border-color: var(--hmi-ai);
+  box-shadow: 0 0 0 2px var(--hmi-ai-bg);
+}
+
+.hmi-card.is-alert {
+  border-color: var(--hmi-alert-border);
+  box-shadow: inset 3px 0 0 0 var(--hmi-alert);
+  background: linear-gradient(180deg, var(--hmi-alert-bg) 0%, var(--hmi-surface) 38%);
+}
+
+.hmi-card.is-scanning {
+  border-color: var(--hmi-ai);
+  animation: hmiScanPulse 1.3s ease-in-out infinite;
+}
+
+/* Ghost-Diff Blueprint Overlay */
+.hmi-ghost-blueprint {
+  background-color: var(--hmi-ai-bg);
+  background-image:
+    linear-gradient(to right, var(--hmi-blueprint-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hmi-blueprint-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1.5px dashed var(--hmi-ai);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: hmiGhostAppear 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Buttons & Inputs */
+.hmi-btn {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--hmi-border);
+  background: var(--hmi-surface);
+  color: var(--hmi-ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.hmi-btn:hover {
+  background: var(--hmi-surface-alt);
+  border-color: var(--hmi-border-strong);
+}
+
+.hmi-btn-primary {
+  background: var(--hmi-ink);
+  color: var(--hmi-surface);
+  border-color: var(--hmi-ink);
+  font-weight: 600;
+}
+
+.hmi-btn-primary:hover {
+  opacity: 0.9;
+  background: var(--hmi-ink);
+}
+
+.hmi-btn-ai {
+  background: var(--hmi-ai);
+  color: #ffffff;
+  border-color: var(--hmi-ai);
+  font-weight: 600;
+}
+
+.hmi-btn-ai:hover {
+  opacity: 0.92;
+  background: var(--hmi-ai);
+}
+
+.hmi-btn-alert {
+  background: var(--hmi-alert-bg);
+  color: var(--hmi-alert);
+  border-color: var(--hmi-alert-border);
+}
+
+.hmi-input,
+.hmi-select {
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--hmi-border);
+  background: var(--hmi-surface);
+  color: var(--hmi-ink);
+  outline: none;
+}
+
+.hmi-input:focus,
+.hmi-select:focus {
+  border-color: var(--hmi-ai);
+}
+
+/* Floating Spatial AI Intent Bar */
+.hmi-spatial-bar {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: calc(100% - 2rem);
+  max-width: 660px;
+  background: var(--hmi-surface);
+  border: 1px solid var(--hmi-border-strong);
+  border-radius: 12px;
+  padding: 8px 10px;
+  box-shadow: var(--hmi-shadow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Docked Time-Scrubber Footer */
+.hmi-scrubber-footer {
+  position: fixed;
+  bottom: 0;
+  left: 56px;
+  right: 0;
+  z-index: 30;
+  background: var(--hmi-surface);
+  border-top: 1px solid var(--hmi-border);
+  padding: 10px 20px;
+  transition: left 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hmi-scrubber-footer.rail-expanded {
+  left: 224px;
+}
+
+input[type="range"].hmi-scrubber-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].hmi-scrubber-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--hmi-surface-alt);
+  border: 1px solid var(--hmi-border);
+}
+
+input[type="range"].hmi-scrubber-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 20px;
+  border-radius: 3px;
+  background: var(--hmi-ink);
+  border: 2px solid var(--hmi-surface);
+  margin-top: -8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+/* Flow Line Animation */
+.hmi-flow-line {
+  stroke-dasharray: 5 5;
+  animation: hmiFlowDash 1.4s linear infinite;
+}
+
+.hmi-flow-line.is-fast {
+  animation-duration: 0.45s;
+}
+
+@keyframes hmiFlowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes hmiScanPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(39, 86, 214, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(39, 86, 214, 0.14);
+  }
+}
+
+@keyframes hmiGhostAppear {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .hmi-rail {
+    display: none;
+  }
+  .hmi-sheet {
+    left: 0 !important;
+    width: 100%;
+    max-width: 100%;
+  }
+  .hmi-scrubber-footer {
+    left: 0 !important;
+  }
+  .hmi-grid {
+    grid-template-columns: 1fr;
+  }
+  .hmi-grid > * {
+    grid-column: span 1 / span 1 !important;
+  }
+}

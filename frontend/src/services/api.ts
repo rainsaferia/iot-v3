@@ -91,3 +91,88 @@ export async function validateDashboard(
     body: JSON.stringify({ dashboard_config: dashboardConfig }),
   });
 }
+
+export interface DeviceRecord {
+  id: string;
+  device_code: string;
+  name: string;
+  device_type: string;
+  location?: string | null;
+  site_zone?: string | null;
+  geo_coords?: {
+    lat?: number;
+    lng?: number;
+    floor_x?: number;
+    floor_y?: number;
+    floor_label?: string;
+  } | null;
+  status: string;
+}
+
+export async function listDevices(
+  auth: AuthContextHeaders,
+  siteZone?: string
+): Promise<DeviceRecord[]> {
+  const qs = siteZone ? `?site_zone=${encodeURIComponent(siteZone)}` : "";
+  return apiFetch<DeviceRecord[]>(`/api/v1/devices${qs}`, { auth });
+}
+
+export async function createDevice(
+  auth: AuthContextHeaders,
+  payload: {
+    device_code: string;
+    name: string;
+    device_type: string;
+    location?: string;
+    site_zone?: string;
+    geo_coords?: DeviceRecord["geo_coords"];
+  }
+): Promise<DeviceRecord> {
+  return apiFetch<DeviceRecord>("/api/v1/devices", {
+    method: "POST",
+    auth,
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listDataSources(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; source_code: string; name: string; source_type: string; status: string }>> {
+  return apiFetch("/api/v1/data-sources", { auth });
+}
+
+export async function listAnomalies(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; severity: string; summary: string; status: string }>> {
+  return apiFetch("/api/v1/anomalies", { auth });
+}
+
+export async function listWorkflows(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; name: string; status: string }>> {
+  return apiFetch("/api/v1/workflows", { auth });
+}
+
+export async function listReports(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; title: string; format: string; created_at: string }>> {
+  return apiFetch("/api/v1/reports", { auth });
+}
+
+export async function listApprovals(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; summary: string; risk_level: string; status: string }>> {
+  return apiFetch("/api/v1/ai/approvals", { auth });
+}
+
+export async function listPrompts(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; key: string; version: string }>> {
+  return apiFetch("/api/v1/prompts", { auth });
+}
+
+export async function listWorkspaces(
+  auth: AuthContextHeaders
+): Promise<Array<{ id: string; name: string; slug: string }>> {
+  return apiFetch("/api/v1/workspaces", { auth });
+}

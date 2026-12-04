@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import "@/styles/hmi.css";
 
 export const metadata: Metadata = {
-  title: "ZORIVA IoT AI Harness",
-  description: "AI-Powered IoT Dashboard Builder & Intelligence Platform",
+  title: "ZORIVA IoT AI Harness — Precision HMI",
+  description: "Cross-Industry AI-Powered IoT Dashboard Builder & Intelligence Platform",
 };
 
 export default function RootLayout({
@@ -11,17 +12,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        style={{
-          fontFamily: "system-ui, -apple-system, sans-serif",
-          margin: 0,
-          backgroundColor: "#020617",
-          color: "#f8fafc",
-        }}
-      >
-        {children}
-      </body>
+    <html lang="id" data-hmi-theme="daylight">
+      <body>{children}</body>
     </html>
   );
 }
