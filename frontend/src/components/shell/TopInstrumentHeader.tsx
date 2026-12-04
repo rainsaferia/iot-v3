@@ -12,6 +12,7 @@ export function TopInstrumentHeader() {
     activePackId,
     canvasViewMode,
     scrubberIndex,
+    wsStatus,
     toggleTheme,
     setCanvasViewMode,
     loadIndustryPack,
@@ -86,6 +87,36 @@ export function TopInstrumentHeader() {
             ? `EXCEPTION · ${pack.causalChain[0]} @ ${snapshot.t}`
             : "CALM · ALL NOMINAL"}
         </span>
+
+        <button
+          type="button"
+          className="font-mono"
+          onClick={() => openSheet("workspace")}
+          title="Klik untuk Sign In / Pengaturan Koneksi Backend"
+          style={{
+            fontSize: "11px",
+            fontWeight: 600,
+            padding: "3px 9px",
+            borderRadius: "9999px",
+            border: "1px solid var(--hmi-border)",
+            background: wsStatus === "connected" ? "var(--hmi-ok-bg)" : "var(--hmi-surface-alt)",
+            color:
+              wsStatus === "connected"
+                ? "var(--hmi-ok)"
+                : wsStatus === "disconnected"
+                  ? "var(--hmi-alert)"
+                  : "var(--hmi-ink-muted)",
+            cursor: "pointer",
+          }}
+        >
+          {wsStatus === "connected"
+            ? "LIVE WS"
+            : wsStatus === "connecting"
+              ? "WS CONNECTING..."
+              : wsStatus === "disconnected"
+                ? "WS RETRYING"
+                : "DEMO MODE"}
+        </button>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>

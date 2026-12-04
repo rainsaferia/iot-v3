@@ -7,8 +7,14 @@ import { INDUSTRY_PACKS } from "@/data/industryPacks";
 import { useHmiStore } from "@/store/useHmiStore";
 
 export function SpatialZoneView() {
-  const { activePackId, customDevices, scrubberIndex, selectedDeviceId, selectDevice } =
-    useHmiStore();
+  const {
+    activePackId,
+    customDevices,
+    scrubberIndex,
+    selectedDeviceId,
+    liveTelemetryMap,
+    selectDevice,
+  } = useHmiStore();
   const pack = INDUSTRY_PACKS[activePackId];
   const snapshot = pack.snapshots[scrubberIndex] ?? pack.snapshots[0];
   const isAlert = snapshot?.status === "ALERT";
@@ -85,8 +91,13 @@ export function SpatialZoneView() {
           const clampedX = Math.max(10, Math.min(88, x));
           const clampedY = Math.max(18, Math.min(82, y));
 
-          const val = idx < 3 ? readings[idx] : undefined;
-          const devAlert = idx === 0 && isAlert;
+          const liveSample = liveTelemetryMap[dev.device_code];
+          const liveFirstValue = liveSample
+            ? Object.values(liveSample.metrics).find((v) => typeof v === "number")
+            : undefined;
+          const val = liveFirstValue ?? (idx < 3 ? readings[idx] : undefined);
+          const isLive = liveFirstValue !== undefined;
+          const devAlert = (isLive && val !== undefined && val >= dev.alertThreshold) || (idx === 0 && isAlert);
           const isSelected = selectedDeviceId === dev.device_code;
 
           return (
@@ -145,6 +156,7 @@ export function SpatialZoneView() {
                     }}
                   >
                     {val.toFixed(1)} {dev.unit}
+                    {isLive ? " ●" : ""}
                   </span>
                 )}
               </div>

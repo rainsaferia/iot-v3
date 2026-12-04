@@ -11,9 +11,11 @@ import { DashboardGrid } from "@/components/dashboard/DashboardGrid";
 import { ContextualSheet } from "@/components/shell/ContextualSheet";
 import { PrecisionRail } from "@/components/shell/PrecisionRail";
 import { TopInstrumentHeader } from "@/components/shell/TopInstrumentHeader";
+import { useLiveTelemetryWS } from "@/hooks/useLiveTelemetryWS";
 import { useHmiStore } from "@/store/useHmiStore";
 
 export default function HomePage() {
+  useLiveTelemetryWS();
   const {
     themeMode,
     canvasViewMode,
