@@ -5,6 +5,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from app.ai_harness.context.memory_manager import InMemoryMemoryManager, MemoryManager
+from app.ai_harness.knowledge import KnowledgeRetriever, format_as_untrusted_context
 from app.ai_harness.prompt_engine.prompt_assembler import (
     PromptAssembler,
     wrap_untrusted_data,
@@ -55,6 +56,7 @@ class AgentRuntime:
         memory_manager: MemoryManager | None = None,
         event_bus: ExecutionEventBus | None = None,
         execution_store: ExecutionStore | None = None,
+        knowledge_retriever: KnowledgeRetriever | None = None,
     ) -> None:
         self.model_gateway = model_gateway
         self.agent_registry = agent_registry
@@ -65,6 +67,7 @@ class AgentRuntime:
         self.memory_manager = memory_manager or InMemoryMemoryManager()
         self.event_bus = event_bus or ExecutionEventBus()
         self.execution_store = execution_store or ExecutionStore()
+        self.knowledge_retriever = knowledge_retriever
 
     @staticmethod
     def _parse_agent_response(raw_content: str, agent_id: str) -> AgentResponse:
@@ -187,16 +190,26 @@ class AgentRuntime:
             },
         )
 
+        knowledge_context: str | None = None
+        if self.knowledge_retriever is not None:
+            snippets = await self.knowledge_retriever.retrieve(workspace_id, message, top_k=3)
+            if snippets:
+                knowledge_context, _ = format_as_untrusted_context(snippets)
+
+        mem_bundle_ctx: dict[str, Any] = {
+            "conversation_summary": mem_bundle.conversation_summary,
+            "preferences": mem_bundle.preferences,
+        }
+        if knowledge_context is not None:
+            mem_bundle_ctx["knowledge_context"] = knowledge_context
+
         llm_messages = self.prompt_assembler.assemble(
             agent_slug=agent.slug,
             workspace_id=workspace_id,
             user_id=user_id,
             user_message=message,
             task_context={**(mem_bundle.task_context or {}), **(task_context or {})},
-            memory_context={
-                "conversation_summary": mem_bundle.conversation_summary,
-                "preferences": mem_bundle.preferences,
-            },
+            memory_context=mem_bundle_ctx,
             recent_messages=mem_bundle.recent_messages,
         )
         available_tools = self.tool_registry.export_llm_tools(agent.agent_id)

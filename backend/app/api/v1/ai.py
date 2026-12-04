@@ -14,6 +14,7 @@ from app.ai_harness.runtime.event_bus import ExecutionEventBus
 from app.ai_harness.runtime.executor import AgentRuntime, ExecutionStore
 from app.ai_harness.tools.tool_executor import ToolExecutor
 from app.api.deps import AuthenticatedWorkspaceContext, require_permissions
+from app.api.v1.knowledge import knowledge_store
 from app.core.config import settings
 from app.core.exceptions import AppError
 from app.core.rate_limit import AI_CHAT_LIMIT, rate_limiter
@@ -37,6 +38,7 @@ def get_ai_runtime() -> AgentRuntime:
         prompt_assembler=PromptAssembler(),
         event_bus=_shared_event_bus,
         execution_store=_shared_execution_store,
+        knowledge_retriever=knowledge_store,
     )
 
 
