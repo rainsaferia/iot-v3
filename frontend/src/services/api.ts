@@ -1,5 +1,19 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+export function getWsBaseUrl(): string {
+  if (API_BASE.startsWith("https://")) {
+    return API_BASE.replace("https://", "wss://");
+  }
+  if (API_BASE.startsWith("http://")) {
+    return API_BASE.replace("http://", "ws://");
+  }
+  if (typeof window !== "undefined") {
+    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${proto}//${window.location.host}`;
+  }
+  return "ws://localhost:8000";
+}
+
 export interface AuthContextHeaders {
   token: string;
   workspaceId: string;
@@ -45,6 +59,55 @@ export async function checkBackendHealth(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+export interface AuthTokens {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+}
+
+export async function loginUser(email: string, password: string): Promise<AuthTokens> {
+  return apiFetch<AuthTokens>("/api/v1/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function registerUser(
+  email: string,
+  fullName: string,
+  password: string
+): Promise<{ id: string; email: string; full_name: string }> {
+  return apiFetch("/api/v1/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ email, full_name: fullName, password }),
+  });
+}
+
+export async function fetchCurrentUser(
+  token: string
+): Promise<{ id: string; email: string; full_name: string }> {
+  return apiFetch("/api/v1/auth/me", {
+    auth: { token, workspaceId: "" },
+  });
+}
+
+export async function logoutUser(token: string, refreshToken: string): Promise<void> {
+  await apiFetch("/api/v1/auth/logout", {
+    method: "POST",
+    auth: { token, workspaceId: "" },
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+}
+
+export async function requestWsTicket(
+  auth: AuthContextHeaders
+): Promise<{ ticket: string; expires_in_seconds: number }> {
+  return apiFetch("/api/v1/auth/ws-ticket", {
+    method: "POST",
+    auth,
+  });
 }
 
 export interface AIChatExecutionResponse {

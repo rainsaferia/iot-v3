@@ -24,6 +24,14 @@ export type SheetId =
   | "workspace";
 
 export type CanvasViewMode = "grid" | "spatial";
+export type WsStreamStatus = "demo" | "connecting" | "connected" | "disconnected";
+
+export interface LiveTelemetrySample {
+  device_id: string;
+  timestamp: string;
+  metrics: Record<string, number>;
+  units?: Record<string, string>;
+}
 
 export interface GhostDiffState {
   status: "scanning" | "pending" | "committed";
@@ -60,7 +68,11 @@ interface HmiState {
   sseSteps: ExecutionTraceStep[];
   workspaceId: string;
   token: string;
+  refreshToken: string;
+  userEmail: string | null;
   userRole: "Admin" | "IoT Engineer" | "Operator" | "Analyst";
+  wsStatus: WsStreamStatus;
+  liveTelemetryMap: Record<string, LiveTelemetrySample>;
 
   toggleTheme: () => void;
   toggleRail: () => void;
@@ -80,6 +92,16 @@ interface HmiState {
   pushTraceStep: (step: ExecutionTraceStep) => void;
   clearTraceSteps: () => void;
   setAuth: (token: string, workspaceId: string, userRole?: HmiState["userRole"]) => void;
+  setAuthSession: (params: {
+    token: string;
+    refreshToken?: string;
+    workspaceId: string;
+    userEmail?: string | null;
+    userRole?: HmiState["userRole"];
+  }) => void;
+  signOut: () => void;
+  setWsStatus: (status: WsStreamStatus) => void;
+  ingestLiveTelemetry: (sample: LiveTelemetrySample) => void;
 }
 
 const DEFAULT_PACK = INDUSTRY_PACKS.manufacturing;
@@ -99,7 +121,11 @@ export const useHmiStore = create<HmiState>((set, get) => ({
   sseSteps: [],
   workspaceId: "demo-plant-a",
   token: "",
+  refreshToken: "",
+  userEmail: null,
   userRole: "IoT Engineer",
+  wsStatus: "demo",
+  liveTelemetryMap: {},
 
   toggleTheme: () =>
     set((s) => {
@@ -258,5 +284,33 @@ export const useHmiStore = create<HmiState>((set, get) => ({
       token,
       workspaceId,
       userRole: userRole ?? s.userRole,
+    })),
+
+  setAuthSession: ({ token, refreshToken, workspaceId, userEmail, userRole }) =>
+    set((s) => ({
+      token,
+      refreshToken: refreshToken ?? s.refreshToken,
+      workspaceId,
+      userEmail: userEmail !== undefined ? userEmail : s.userEmail,
+      userRole: userRole ?? s.userRole,
+    })),
+
+  signOut: () =>
+    set({
+      token: "",
+      refreshToken: "",
+      userEmail: null,
+      wsStatus: "demo",
+      liveTelemetryMap: {},
+    }),
+
+  setWsStatus: (wsStatus) => set({ wsStatus }),
+
+  ingestLiveTelemetry: (sample) =>
+    set((s) => ({
+      liveTelemetryMap: {
+        ...s.liveTelemetryMap,
+        [sample.device_id]: sample,
+      },
     })),
 }));
