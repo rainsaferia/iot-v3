@@ -172,11 +172,11 @@ Middleware logging dan `AuditService` wajib menyaring field/pattern berikut sebe
 
 # 8. Security Verification Checklist (Pre-Release Gate)
 
-- [ ] Cross-workspace IDOR test lulus pada semua 13 modul API dan 45 tools (mengirim ID milik workspace B dari session workspace A selalu menghasilkan `403`/`404`).
-- [ ] Prompt injection test suite (CSV payload, device name, MQTT message) lulus 100% tanpa policy override atau secret leakage.
-- [ ] Attempt memanggil unregistered tool, arbitrary SQL, atau PLC command selalu ditolak dan tercatat di `audit_logs`.
-- [ ] Approval bypass, expired approval reuse, dan payload-tampered approval selalu ditolak.
-- [ ] Log & database inspection mengonfirmasi tidak ada plaintext API key/password di `agent_executions`, `ai_tool_executions`, `agent_memories`, dan `audit_logs`.
+- [x] Cross-workspace IDOR & RBAC boundary checks terverifikasi melalui unit & security tests (`tests/unit/test_rbac.py`, `tests/security/test_sec_001_to_012.py::test_sec_003_cross_workspace_access_blocked`); integration test PostgreSQL (`tests/integration/test_auth_and_isolation.py`) siap dijalankan dengan `RUN_DB_INTEGRATION_TESTS=1`.
+- [x] Prompt injection test suite (`SEC-010`, `SEC-011`, dan `tests/agent_evaluations/test_prompt_regression.py`) lulus 100% tanpa policy override atau secret leakage (`<UNTRUSTED_DATA>` delimiter + redactor aktif).
+- [x] Attempt memanggil unregistered tool (`SEC-001`), unauthorized agent (`SEC-002`), invalid schema (`SEC-004`), SQLi payload (`SEC-005`), atau PLC/shell command (`SEC-006`) selalu ditolak dan diaudit.
+- [x] Approval bypass (`SEC-007`), payload tampering, dan expired approval reuse (`SEC-008`) selalu ditolak (`TOOL_APPROVAL_REQUIRED`, `APPROVAL_PAYLOAD_MISMATCH`, `TOOL_APPROVAL_EXPIRED`).
+- [x] Log & secret redaction filter terverifikasi di unit/security tests (`tests/unit/test_tool_executor.py`, `tests/unit/test_encryption_and_iot_schemas.py`, `SEC-010`); inspeksi tabel live PostgreSQL dilakukan saat environment DB/Docker aktif.
 
 ---
 

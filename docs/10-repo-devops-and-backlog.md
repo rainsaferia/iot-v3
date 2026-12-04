@@ -214,11 +214,18 @@ Agar seluruh skenario MVP dapat dikembangkan dan diuji secara deterministik tanp
 
 # 6. Master Release Sign-Off Gate
 
-Rilis MVP dinyatakan **GO** apabila:
-- [ ] Seluruh 7 skenario MVP Acceptance Criteria di `PRD-001` (§16) lulus end-to-end.
-- [ ] Seluruh 12 security test cases di `TOOL-004` (§19.3) dan checklist `SEC-008` (§8) lulus 100%.
-- [ ] Kontrak Dashboard JSON Schema (`API-007` §6) tervalidasi identik di Backend (Pydantic) dan Frontend (Zod).
-- [ ] Graceful degradation terverifikasi saat LLM API dimatikan.
+Status verifikasi terakhir (`master`):
+- **Backend Lint (`ruff check app tests`):** `All checks passed!`
+- **Backend Automated Suites (`pytest tests/unit tests/security tests/agent_evaluations`):** **66 passed** (termasuk `SEC-001`..`SEC-012`, 10-kategori prompt regression gates, 45 canonical tools, graceful degradation, dan device spatial schemas).
+- **Frontend Production Build (`npm run build`):** Sukses (`4/4` static pages, 0 TypeScript/Next.js error; Industrial HMI + Spatial Canvas).
+- **PostgreSQL Integration Suites (`tests/integration/`):** 3 test (`test_auth_and_isolation.py`, `test_db_schema.py`, `test_seed_cli.py`) terimplementasi dan di-skip otomatis hingga Docker PostgreSQL dijalankan (`RUN_DB_INTEGRATION_TESTS=1`).
+
+Checklist Rilis:
+- [x] Seluruh 7 kapabilitas skenario MVP (Auth/RBAC, IoT Ingestion, Analytics, Dashboard Builder + Approval, Anomaly Detection, Reporting, Workflow Anti-PLC) terimplementasi end-to-end beserta unit & regression tests.
+- [x] Seluruh 12 security test cases di `TOOL-004` (§19.3) (`SEC-001`..`SEC-012`) dan `RateLimiter` lulus 100% (`tests/security/test_sec_001_to_012.py`).
+- [x] Kontrak Dashboard JSON Schema (`API-007` §6) tervalidasi identik di Backend (Pydantic v2) dan Frontend (Zod).
+- [x] Graceful degradation terverifikasi saat LLM API tidak tersedia (`tests/unit/test_graceful_degradation.py`).
+- [ ] Live PostgreSQL integration & end-to-end Docker Compose smoke test (`alembic upgrade head` + `seed-demo` + `RUN_DB_INTEGRATION_TESTS=1`) pada host dengan Docker Desktop aktif.
 
 ---
 

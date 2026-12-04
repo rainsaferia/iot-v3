@@ -733,5 +733,16 @@ Apabila volume telemetry melebihi ~10 juta baris/bulan atau query agregasi mulai
 
 ---
 
+# 7. Schema Addendum — Spatial Device Fields (`0002_add_device_spatial_fields`)
+
+Untuk mendukung **Industrial HMI Spatial Zone View** (`frontend/src/components/canvas/SpatialZoneView.tsx`), migrasi `backend/migrations/versions/0002_add_device_spatial_fields.py` menambahkan 2 kolom opsional pada tabel `devices`:
+
+| Column | Type | Nullable | Purpose |
+|---|---|---|---|
+| `site_zone` | `VARCHAR(120)` | `TRUE` | Pengelompokan hierarki zona pabrik/gedung (diindeks via `idx_devices_site_zone`) |
+| `geo_coords` | `JSONB` | `TRUE` | Koordinat geografis (`lat`, `lng`) dan floorplan (`floor_x`, `floor_y`, `floor_label`) |
+
+---
+
 **END OF DOCUMENT 06**  
 *ZORIVA — Intelligence for a Better Tomorrow.*

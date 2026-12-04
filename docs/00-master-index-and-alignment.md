@@ -124,5 +124,13 @@ Menggunakan endpoint eksplisit dari `TOOL-004` (§14.1), menggantikan endpoint g
 
 ---
 
+# 4. Implementation & Release Status (Phase 1–7)
+
+- **Phases 1–6 (Core MVP) — Completed:** Foundation, Auth/RBAC (25 permissions), 36 PostgreSQL tables (`0001_initial_schema`), MQTT/REST/CSV ingestion, deterministic Analytics/Anomaly/Heartbeat/Workflow/Reporting engines, ZORIVA AI Harness (6 agents, 45 canonical tools, approval engine, SSE/WS), Security Suite (`SEC-001`..`SEC-012`), 10-category Prompt Regression Runner, Admin Prompt API (`/api/v1/ai/prompts`), dan Production VPS Blueprint (`infra/`, `.github/workflows/ci.yml`).
+- **Phase 7 (Spatial HMI Addendum) — Completed:** Migrasi `0002_add_device_spatial_fields` (`site_zone`, `geo_coords`) di backend serta Industrial HMI Shell (`PrecisionRail`, `TopInstrumentHeader`, `ContextualSheet`, `SpatialZoneView`, `CausalFlowStrip`, `TimeScrubberBar`, `AmbientAgentBar`, `SpatialIntentBar`) di frontend dengan fallback Demo Mode lokal.
+- **Pending Environment Verification:** 3 integration test PostgreSQL (`backend/tests/integration/`) dan verifikasi browser headless otomatis (tergantung aktivasi Docker Desktop dan tools MCP `chrome_devtools` di host).
+
+---
+
 **END OF DOCUMENT 00**  
 *ZORIVA — Intelligence for a Better Tomorrow.*

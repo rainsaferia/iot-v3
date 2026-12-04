@@ -424,5 +424,24 @@ Skema ini merupakan **kontrak keras** antara `AGT-001 (Dashboard Builder Agent)`
 
 ---
 
+# 7. API Addendum — Spatial Devices & Admin Prompt Management
+
+## 7.1 Device Spatial Fields (`/api/v1/devices`)
+
+- `GET /api/v1/devices?site_zone=<zone>`: mendukung filter opsional berdasarkan `site_zone`.
+- `POST /api/v1/devices` dan `PATCH /api/v1/devices/{device_id}` menerima serta mengembalikan field `site_zone: string | null` dan `geo_coords: { lat?, lng?, floor_x?, floor_y?, floor_label? } | null`.
+
+## 7.2 Admin Prompt Management API (`/api/v1/ai/prompts`)
+
+Seluruh endpoint di bawah ini dilindungi RBAC `Permission.PROMPT_MANAGE` (`ADMIN` / `OWNER` only; `VIEWER` & `EDITOR` ditolak `403`):
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/v1/ai/prompts` | List versi prompt (filter opsional `agent_id`, `status`) |
+| `POST` | `/api/v1/ai/prompts` | Membuat versi prompt baru dengan status `DRAFT` |
+| `POST` | `/api/v1/ai/prompts/{prompt_id}/activate` | Mengaktifkan versi prompt (`ACTIVE`) dan mengarsipkan versi aktif sebelumnya (`ARCHIVED`) |
+
+---
+
 **END OF DOCUMENT 07**  
 *ZORIVA — Intelligence for a Better Tomorrow.*
