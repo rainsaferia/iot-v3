@@ -24,6 +24,7 @@ class DeviceService:
         workspace_id: UUID,
         status: str | None = None,
         device_group_id: UUID | None = None,
+        site_zone: str | None = None,
         search: str | None = None,
         limit: int = 100,
         offset: int = 0,
@@ -33,6 +34,8 @@ class DeviceService:
             filters.append(Device.status == status.upper())
         if device_group_id:
             filters.append(Device.device_group_id == device_group_id)
+        if site_zone:
+            filters.append(Device.site_zone == site_zone.strip())
         if search:
             pattern = f"%{search.strip()}%"
             filters.append(or_(Device.name.ilike(pattern), Device.device_code.ilike(pattern)))
@@ -71,6 +74,12 @@ class DeviceService:
             name=payload.name,
             device_type=payload.device_type,
             location=payload.location,
+            site_zone=payload.site_zone,
+            geo_coords=(
+                payload.geo_coords.model_dump(exclude_none=True)
+                if payload.geo_coords
+                else None
+            ),
             gateway_id=payload.gateway_id,
             device_group_id=payload.device_group_id,
             data_source_id=payload.data_source_id,

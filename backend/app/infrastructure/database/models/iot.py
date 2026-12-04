@@ -112,6 +112,8 @@ class Device(Base):
     name: Mapped[str] = mapped_column(String(150), nullable=False)
     device_type: Mapped[str] = mapped_column(String(64), nullable=False)
     location: Mapped[str | None] = mapped_column(String(200))
+    site_zone: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    geo_coords: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     gateway_id: Mapped[UUID | None] = mapped_column(
         PG_UUID(as_uuid=True), ForeignKey("gateways.id", ondelete="SET NULL")
     )

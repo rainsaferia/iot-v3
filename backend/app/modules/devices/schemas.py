@@ -5,11 +5,21 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class GeoCoords(BaseModel):
+    lat: float | None = Field(default=None, ge=-90.0, le=90.0)
+    lng: float | None = Field(default=None, ge=-180.0, le=180.0)
+    floor_x: float | None = Field(default=None, ge=0.0, le=100.0)
+    floor_y: float | None = Field(default=None, ge=0.0, le=100.0)
+    floor_label: str | None = Field(default=None, max_length=80)
+
+
 class DeviceCreateRequest(BaseModel):
     device_code: str = Field(min_length=2, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
     name: str = Field(min_length=2, max_length=150)
     device_type: str = Field(min_length=2, max_length=64)
     location: str | None = Field(default=None, max_length=200)
+    site_zone: str | None = Field(default=None, max_length=120)
+    geo_coords: GeoCoords | None = None
     gateway_id: UUID | None = None
     device_group_id: UUID | None = None
     data_source_id: UUID | None = None
@@ -23,6 +33,8 @@ class DeviceUpdateRequest(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=150)
     device_type: str | None = Field(default=None, min_length=2, max_length=64)
     location: str | None = Field(default=None, max_length=200)
+    site_zone: str | None = Field(default=None, max_length=120)
+    geo_coords: GeoCoords | None = None
     gateway_id: UUID | None = None
     device_group_id: UUID | None = None
     data_source_id: UUID | None = None
@@ -41,6 +53,8 @@ class DeviceOut(BaseModel):
     name: str
     device_type: str
     location: str | None = None
+    site_zone: str | None = None
+    geo_coords: GeoCoords | None = None
     gateway_id: UUID | None = None
     device_group_id: UUID | None = None
     data_source_id: UUID | None = None
